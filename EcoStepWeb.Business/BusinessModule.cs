@@ -11,6 +11,11 @@ public static class BusinessModule
         services.AddScoped<IActivityService, ActivityService>();
         services.AddSingleton<ActivityMapper>();
 
+        services.AddScoped<IUserService, UserService>();
+        services.AddSingleton<UserMapper>();
+
+        services.AddScoped<IPointsService, PointsService>();
+
         return services;
     }
 }
