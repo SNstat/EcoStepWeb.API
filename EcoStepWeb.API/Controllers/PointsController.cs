@@ -1,5 +1,6 @@
 ﻿using EcoStepWeb.API.Services;
 using EcoStepWeb.Business.DTOs;
+using EcoStepWeb.Business.Validators;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
@@ -28,6 +29,11 @@ public class PointsController(IPointsService pointsService, IUserService userSer
     [HttpPost]
     public async Task<ActionResult<PointsTotalDto>> Save(List<PointsEntryDto> request)
     {
+        var errorMessage = RequestValidator.Validate(request);
+
+        if (errorMessage != null)
+            return BadRequest(errorMessage);
+
         var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
         if (user is null)

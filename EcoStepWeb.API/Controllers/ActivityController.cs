@@ -1,5 +1,6 @@
 ﻿using EcoStepWeb.API.Services;
 using EcoStepWeb.Business.DTOs;
+using EcoStepWeb.Business.Validators;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
@@ -33,6 +34,11 @@ public class ActivityController(IActivityService activityService, IUserService u
     [HttpPost]
     public async Task<ActionResult<ActivityDto>> Create(ActivityDto request)
     {
+        var errorMessage = RequestValidator.Validate(request);
+
+        if (errorMessage != null)
+            return BadRequest(errorMessage);
+
         var organizer = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
         if (organizer is null)
@@ -48,6 +54,11 @@ public class ActivityController(IActivityService activityService, IUserService u
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ActivityDto>> Update(int id, ActivityDto request)
     {
+        var errorMessage = RequestValidator.Validate(request);
+
+        if (errorMessage != null)
+            return BadRequest(errorMessage);
+
         var updatedActivity = await activityService.UpdateAsync(id, request);
 
         if (updatedActivity is null)
