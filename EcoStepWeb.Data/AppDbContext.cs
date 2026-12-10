@@ -11,7 +11,6 @@ public class AppDbContext : DbContext
     public DbSet<DailyStepLog> DailyStepLogs { get; set; }
     public DbSet<ActivityRegistration> ActivityRegistrations { get; set; }
     public DbSet<UserBadge> UserBadges { get; set; }
-    public DbSet<PointsEntry> PointsEntries { get; set; }
     
     public AppDbContext()
     {
@@ -65,10 +64,6 @@ public class AppDbContext : DbContext
             .WithMany(_ => _.UserBadges)
             .HasForeignKey(_ => _.UserId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.Entity<PointsEntry>()
-            .HasIndex(_ => new { _.UserId, _.Source, _.SupportKey })
-            .IsUnique();
 
         base.OnModelCreating(builder);
     }
