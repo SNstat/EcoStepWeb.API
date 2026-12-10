@@ -2,13 +2,15 @@
 using EcoStepWeb.Business.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace EcoStepWeb.API.Controllers;
 
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class ActivityController(IActivityService activityService) : ControllerBase
+public class ActivityController(IActivityService activityService, IUserService userService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<ActivityDto>>> GetAll()
@@ -31,6 +33,13 @@ public class ActivityController(IActivityService activityService) : ControllerBa
     [HttpPost]
     public async Task<ActionResult<ActivityDto>> Create(ActivityDto request)
     {
+        var organizer = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+        if (organizer is null)
+            return NotFound();
+
+        request.OrganizerId = organizer.Id;
+
         var createdActivity = await activityService.CreateAsync(request);
 
         return CreatedAtAction(nameof(GetById), new { id = createdActivity.Id }, createdActivity);
