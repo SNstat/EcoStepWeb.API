@@ -66,4 +66,36 @@ public class ActivityController(IActivityService activityService, IUserService u
 
         return Ok(updatedActivity);
     }
+
+    [HttpPost("{id:int}/join")]
+    public async Task<IActionResult> Join(int id)
+    {
+        var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+        if (user is null)
+            return NotFound();
+
+        var joined = await activityService.JoinAsync(id, user.Id);
+
+        if (!joined)
+            return NotFound();
+
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}/join")]
+    public async Task<IActionResult> Leave(int id)
+    {
+        var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+        if (user is null)
+            return NotFound();
+
+        var left = await activityService.LeaveAsync(id, user.Id);
+
+        if (!left)
+            return NotFound();
+
+        return NoContent();
+    }
 }

@@ -85,16 +85,18 @@ public class PointsService(AppDbContext context) : IPointsService
         var activityId = int.Parse(dto.UniqueKey);
 
         var targetRegistration = await context.ActivityRegistrations
+            .Include(r => r.Activity)
             .FirstOrDefaultAsync(r => r.UserId == userId && r.ActivityId == activityId);
 
-        if (targetRegistration is null)
+        if (targetRegistration is null ||
+            targetRegistration.RegistrationStatus != RegistrationStatus.Registered)
         {
-            targetRegistration = new ActivityRegistration {
-                UserId = userId,
-                ActivityId = activityId
-            };
+            return;
+        }
 
-            context.ActivityRegistrations.Add(targetRegistration);
+        if (targetRegistration.Activity.EndingDateTime > DateTime.Now)
+        {
+            return;
         }
 
         targetRegistration.RegistrationStatus = RegistrationStatus.Attended;
