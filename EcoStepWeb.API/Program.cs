@@ -12,6 +12,13 @@ using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
+/* For Ptero
+builder.WebHost.ConfigureKestrel(serverOptions =>
+{
+    serverOptions.ListenAnyIP(10005);
+});
+*/
+
 builder.Services.AddControllers();
 
 builder.Services.AddBusinessModule();

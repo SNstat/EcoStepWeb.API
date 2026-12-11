@@ -7,4 +7,7 @@
 | **Scalar** | Support for calling REST APIs | Implemented |
 | **Entity Framework Core** | ORM | Implemented |
 | **SQLite** | Persistent local database engine | Implemented |
-| **JWT** | Lightweight JSON auth token transfer for REST message authentication | Implemented (basic) |
+| **JWT** | Lightweight JSON auth token transfer for REST message authentication | Implemented |
+| **Mapperly** | Source-generated mapping between entities | Implemented |
+| **ASP.NET Core Identity (Core)** | PasswordHasher for secure hashing and verification of user passwords | Implemented |
+| **Health Checks** | _/health_ endpoint for checking server availability | Implemented |
