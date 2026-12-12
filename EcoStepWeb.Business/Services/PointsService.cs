@@ -1,4 +1,4 @@
-﻿using EcoStepWeb.Business.DTOs;
+﻿using EcoStepWeb.Business.Dtos;
 using EcoStepWeb.Data;
 using EcoStepWeb.Data.Entities;
 using EcoStepWeb.Data.Enumerations;
@@ -65,7 +65,7 @@ public class PointsService(AppDbContext context) : IPointsService
         var targetLog = await context.DailyStepLogs
             .FirstOrDefaultAsync(d => d.UserId == userId && d.Date == date);
 
-        if (targetLog is null)
+        if (targetLog == null)
         {
             targetLog = new DailyStepLog {
                 UserId = userId,
@@ -88,7 +88,7 @@ public class PointsService(AppDbContext context) : IPointsService
             .Include(r => r.Activity)
             .FirstOrDefaultAsync(r => r.UserId == userId && r.ActivityId == activityId);
 
-        if (targetRegistration is null ||
+        if (targetRegistration == null ||
             targetRegistration.RegistrationStatus != RegistrationStatus.Registered)
         {
             return;

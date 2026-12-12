@@ -1,4 +1,4 @@
-﻿using EcoStepWeb.Business.DTOs;
+﻿using EcoStepWeb.Business.Dtos;
 using EcoStepWeb.Business.Mappers;
 using EcoStepWeb.Data;
 using EcoStepWeb.Data.Entities;
@@ -9,22 +9,38 @@ namespace EcoStepWeb.API.Services;
 
 public interface IActivityService
 {
-    Task<List<ActivityDto>> GetAllAsync();
-    Task<ActivityDto?> GetByIdAsync(int id);
+    Task<List<ActivityDto>> GetAllAsync(string userName);
+    Task<ActivityDto?> GetByIdAsync(int id, string userName);
     Task<ActivityDto> CreateAsync(ActivityDto dto);
     Task<ActivityDto?> UpdateAsync(int id, ActivityDto dto);
+    Task<bool> DeleteAsync(int id);
     Task<bool> JoinAsync(int activityId, int userId);
     Task<bool> LeaveAsync(int activityId, int userId);
+    Task<bool> ActivateCodeAsync(int activityId, int userId);
 }
 
 public class ActivityService(AppDbContext context, ActivityMapper activityMapper) : IActivityService
 {
-    public Task<List<ActivityDto>> GetAllAsync()
-        => activityMapper.MapActivitiesToDtos(context.Activities).ToListAsync();
+    public async Task<List<ActivityDto>> GetAllAsync(string userName)
+    {
+        var activities = await activityMapper.MapActivitiesToDtos(context.Activities).ToListAsync();
 
-    public Task<ActivityDto?> GetByIdAsync(int id)
-        => activityMapper.MapActivitiesToDtos(context.Activities.Where(a => a.Id == id)).FirstOrDefaultAsync();
+        return await AppendAdditionalDtoInfoAsync(activities, userName);
+    }
 
+    public async Task<ActivityDto?> GetByIdAsync(int id, string userName)
+    {
+        var activity = await activityMapper.MapActivitiesToDtos(context.Activities
+            .Where(a => a.Id == id))
+            .FirstOrDefaultAsync();
+
+        if (activity == null)
+            return null;
+
+        var result = await AppendAdditionalDtoInfoAsync([activity], userName);
+
+        return result[0];
+    }
 
     public async Task<ActivityDto> CreateAsync(ActivityDto dto)
     {
@@ -47,7 +63,7 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
             .Include(_ => _.Organizer)
             .FirstOrDefaultAsync(_ => _.Id == id);
 
-        if (targetActivity is null)
+        if (targetActivity == null)
             return null;
 
         activityMapper.MapUpdateActivityWithDto(dto, targetActivity);
@@ -59,6 +75,31 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
         return responseDto;
     }
 
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var targetActivity = await context.Activities
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (targetActivity == null)
+            return false;
+
+        var attendedUserIds = await context.ActivityRegistrations
+            .Where(r => r.ActivityId == id && r.RegistrationStatus == RegistrationStatus.Attended)
+            .Select(r => r.UserId)
+            .ToListAsync();
+
+        context.Activities.Remove(targetActivity);
+
+        await context.SaveChangesAsync();
+
+        foreach (var userId in attendedUserIds)
+        {
+            await RecalculateTotalPointsAsync(userId);
+        }
+
+        return true;
+    }
+
     public async Task<bool> JoinAsync(int activityId, int userId)
     {
         if (!await context.Activities.AnyAsync(a => a.Id == activityId))
@@ -67,9 +108,10 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
         var targetRegistration = await context.ActivityRegistrations
             .FirstOrDefaultAsync(r => r.ActivityId == activityId && r.UserId == userId);
 
-        if (targetRegistration is null)
+        if (targetRegistration == null)
         {
-            var newRegistration = new ActivityRegistration {
+            var newRegistration = new ActivityRegistration
+            {
                 ActivityId = activityId,
                 UserId = userId
             };
@@ -91,7 +133,7 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
         var targetRegistration = await context.ActivityRegistrations
             .FirstOrDefaultAsync(r => r.ActivityId == activityId && r.UserId == userId);
 
-        if (targetRegistration is null || targetRegistration.RegistrationStatus == RegistrationStatus.Cancelled)
+        if (targetRegistration == null || targetRegistration.RegistrationStatus == RegistrationStatus.Cancelled)
         {
             return false;
         }
@@ -100,6 +142,30 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
 
         await context.SaveChangesAsync();
 
+        await RecalculateTotalPointsAsync(userId);
+
+        return true;
+    }
+
+    public async Task<bool> ActivateCodeAsync(int activityId, int userId)
+    {
+        var targetRegistration = await context.ActivityRegistrations
+            .FirstOrDefaultAsync(r => r.ActivityId == activityId && r.UserId == userId);
+
+        if (targetRegistration == null || targetRegistration.RegistrationStatus != RegistrationStatus.Registered)
+            return false;
+
+        targetRegistration.RegistrationStatus = RegistrationStatus.Attended;
+
+        await context.SaveChangesAsync();
+
+        await RecalculateTotalPointsAsync(userId);
+
+        return true;
+    }
+
+    private async Task RecalculateTotalPointsAsync(int userId)
+    {
         var stepPoints = await context.DailyStepLogs
             .Where(d => d.UserId == userId)
             .SumAsync(d => d.AwardedPoints);
@@ -114,7 +180,32 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
         targetUser.TotalEcoPoints = stepPoints + activityPoints;
 
         await context.SaveChangesAsync();
+    }
 
-        return true;
+    private async Task<List<ActivityDto>> AppendAdditionalDtoInfoAsync(List<ActivityDto> activities, string userName)
+    {
+        var activityIds = activities.Select(a => a.Id)
+            .ToList();
+
+        var registrations = await context.ActivityRegistrations
+            .Include(r => r.User)
+            .Where(r => activityIds.Contains(r.ActivityId) && r.RegistrationStatus != RegistrationStatus.Cancelled)
+            .ToListAsync();
+
+        foreach (var activity in activities)
+        {
+            var activityRegistrations = registrations
+                .Where(r => r.ActivityId == activity.Id)
+                .ToList();
+
+            var userRegistration = activityRegistrations
+                .FirstOrDefault(r => r.User.UserName == userName);
+
+            activity.RegistrationCount = activityRegistrations.Count;
+            activity.HasJoined = userRegistration != null;
+            activity.HasAttended = userRegistration?.RegistrationStatus == RegistrationStatus.Attended;
+        }
+
+        return activities;
     }
 }

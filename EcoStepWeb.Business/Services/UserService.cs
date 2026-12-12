@@ -1,8 +1,7 @@
-﻿using EcoStepWeb.Business.DTOs;
+﻿using EcoStepWeb.Business.Dtos;
 using EcoStepWeb.Business.Mappers;
 using EcoStepWeb.Data;
 using EcoStepWeb.Data.Entities;
-using EcoStepWeb.Data.Enumerations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +12,8 @@ public interface IUserService
     Task<UserDto?> GetByUserNameAsync(string userName);
     Task<UserDto?> RegisterAsync(RegisterRequestDto dto);
     Task<bool> CheckPasswordAsync(string userName, string password);
+    Task<UserDto?> ChangeNameAsync(string userName, UpdateUserRequestDto dto);
+    Task<bool> ChangePasswordAsync(string userName, ChangePasswordRequestDto dto);
 }
 
 public class UserService(AppDbContext context, UserMapper userMapper) : IUserService
@@ -31,8 +32,7 @@ public class UserService(AppDbContext context, UserMapper userMapper) : IUserSer
         {
             FirstName = dto.FirstName,
             LastName = dto.LastName,
-            UserName = dto.UserName,
-            UserRole = UserRole.User
+            UserName = dto.UserName
         };
 
         newUser.PasswordHash = passwordHasher.HashPassword(newUser, dto.Password);
@@ -50,11 +50,47 @@ public class UserService(AppDbContext context, UserMapper userMapper) : IUserSer
     {
         var targetUser = await context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
 
-        if (targetUser is null)
+        if (targetUser == null)
             return false;
 
         var result = passwordHasher.VerifyHashedPassword(targetUser, targetUser.PasswordHash, password);
 
         return result != PasswordVerificationResult.Failed;
+    }
+
+    public async Task<UserDto?> ChangeNameAsync(string userName, UpdateUserRequestDto dto)
+    {
+        var targetUser = await context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
+
+        if (targetUser == null)
+            return null;
+
+        targetUser.FirstName = dto.FirstName;
+        targetUser.LastName = dto.LastName;
+
+        await context.SaveChangesAsync();
+
+        var responseDto = userMapper.MapUserToDto(targetUser);
+
+        return responseDto;
+    }
+
+    public async Task<bool> ChangePasswordAsync(string userName, ChangePasswordRequestDto dto)
+    {
+        var targetUser = await context.Users.FirstOrDefaultAsync(u => u.UserName == userName);
+
+        if (targetUser == null)
+            return false;
+
+        var result = passwordHasher.VerifyHashedPassword(targetUser, targetUser.PasswordHash, dto.OldPassword);
+
+        if (result == PasswordVerificationResult.Failed)
+            return false;
+
+        targetUser.PasswordHash = passwordHasher.HashPassword(targetUser, dto.NewPassword);
+
+        await context.SaveChangesAsync();
+
+        return true;
     }
 }
