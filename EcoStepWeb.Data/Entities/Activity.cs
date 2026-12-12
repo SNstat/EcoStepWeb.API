@@ -20,7 +20,8 @@ public class Activity : BaseEntity
 
     public int PointsForParticipation { get; set; } = 0;
 
-    public int? MaxParticipants { get; set; }
+    [StringLength(Constants.ACTIVATIONCODELENGHT)]
+    public string ActivationCode { get; set; } = string.Empty;
 
     public ActivityStatus Status { get; set; } = ActivityStatus.Registered;
 

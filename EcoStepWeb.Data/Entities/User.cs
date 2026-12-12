@@ -1,5 +1,4 @@
-﻿using EcoStepWeb.Data.Enumerations;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace EcoStepWeb.Data.Entities;
 
@@ -23,7 +22,7 @@ public class User : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public UserRole UserRole { get; set; }
+    public bool IsAdmin { get; set; } = false;
 
     public virtual ICollection<ActivityRegistration> ActivityRegistrations { get; set; } = [];
 

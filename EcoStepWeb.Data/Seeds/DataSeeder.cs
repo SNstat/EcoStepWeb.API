@@ -1,5 +1,4 @@
 ﻿using EcoStepWeb.Data.Entities;
-using EcoStepWeb.Data.Enumerations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,7 +21,7 @@ internal static class DataSeeder
             LastName = "Ćosić",
             UserName = "SNstat",
             RegistrationDate = DateTime.UtcNow,
-            UserRole = UserRole.Admin
+            IsAdmin = true
         };
         admin.PasswordHash = passwordHasher.HashPassword(admin, "tuljan");
 
@@ -31,8 +30,7 @@ internal static class DataSeeder
             FirstName = "Borna",
             LastName = "Bolfek",
             UserName = "Heat",
-            RegistrationDate = DateTime.UtcNow,
-            UserRole = UserRole.User
+            RegistrationDate = DateTime.UtcNow
         };
         user1.PasswordHash = passwordHasher.HashPassword(user1, "pass");
 
@@ -41,8 +39,7 @@ internal static class DataSeeder
             FirstName = "User",
             LastName = "User",
             UserName = "User",
-            RegistrationDate = DateTime.UtcNow,
-            UserRole = UserRole.User
+            RegistrationDate = DateTime.UtcNow
         };
         user2.PasswordHash = passwordHasher.HashPassword(user2, ".");
 
@@ -51,8 +48,7 @@ internal static class DataSeeder
             FirstName = "Pero",
             LastName = "Perić",
             UserName = "pp",
-            RegistrationDate = DateTime.UtcNow,
-            UserRole = UserRole.User
+            RegistrationDate = DateTime.UtcNow
         };
         user3.PasswordHash = passwordHasher.HashPassword(user3, "pp12345");
 
@@ -68,7 +64,6 @@ internal static class DataSeeder
             StartingDateTime = new DateTime(2026, 12, 9, 9, 0, 0),
             EndingDateTime = new DateTime(2026, 12, 10, 13, 0, 0),
             PointsForParticipation = 10,
-            MaxParticipants = 50,
             OrganizerId = admin.Id
         };
 
@@ -80,7 +75,6 @@ internal static class DataSeeder
             StartingDateTime = new DateTime(2026, 12, 16, 10, 0, 0),
             EndingDateTime = new DateTime(2026, 12, 16, 13, 0, 0),
             PointsForParticipation = 20,
-            MaxParticipants = 45,
             OrganizerId = user1.Id
         };
 
@@ -92,7 +86,6 @@ internal static class DataSeeder
             StartingDateTime = new DateTime(2026, 12, 21, 8, 30, 0),
             EndingDateTime = new DateTime(2026, 12, 21, 11, 30, 0),
             PointsForParticipation = 15,
-            MaxParticipants = 30,
             OrganizerId = user3.Id
         };
 
