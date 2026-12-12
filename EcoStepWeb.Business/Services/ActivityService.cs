@@ -10,6 +10,8 @@ namespace EcoStepWeb.API.Services;
 public interface IActivityService
 {
     Task<List<ActivityDto>> GetAllAsync(string userName, int page);
+    Task<List<ActivityDto>> GetOrganizedAsync(string userName, int pageNumber);
+    Task<List<ActivityDto>> GetJoinedAsync(string userName, int pageNumber);
     Task<ActivityDto?> GetByIdAsync(int id, string userName);
     Task<ActivityDto> CreateAsync(ActivityDto dto);
     Task<ActivityDto?> UpdateAsync(int id, ActivityDto dto);
@@ -23,14 +25,40 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
 {
     public async Task<List<ActivityDto>> GetAllAsync(string userName, int pageNumber)
     {
-        var skipActivities = pageNumber - 1;
-
-        var activities = await activityMapper.MapActivitiesToDtos(context.Activities
+        var query = context.Activities
             .Where(a => a.EndingDateTime >= DateTime.Now
                 || a.Organizer.UserName == userName
                 || context.ActivityRegistrations
                     .Any(r => r.ActivityId == a.Id && r.User.UserName == userName))
-            .OrderBy(a => a.StartingDateTime)
+            .OrderBy(a => a.StartingDateTime);
+
+        return await GetPageAsync(query, userName, pageNumber);
+    }
+
+    public async Task<List<ActivityDto>> GetOrganizedAsync(string userName, int pageNumber)
+    {
+        var query = context.Activities
+            .Where(a => a.Organizer.UserName == userName)
+            .OrderByDescending(a => a.StartingDateTime);
+
+        return await GetPageAsync(query, userName, pageNumber);
+    }
+
+    public async Task<List<ActivityDto>> GetJoinedAsync(string userName, int pageNumber)
+    {
+        var query = context.Activities
+            .Where(a => context.ActivityRegistrations
+                .Any(r => r.ActivityId == a.Id && r.User.UserName == userName))
+            .OrderByDescending(a => a.StartingDateTime);
+
+        return await GetPageAsync(query, userName, pageNumber);
+    }
+
+    private async Task<List<ActivityDto>> GetPageAsync(IQueryable<Activity> query, string userName, int pageNumber)
+    {
+        var skipActivities = pageNumber - 1;
+
+        var activities = await activityMapper.MapActivitiesToDtos(query
             .Skip(skipActivities * Constants.ACTIVITYPAGESIZE)
             .Take(Constants.ACTIVITYPAGESIZE))
             .ToListAsync();

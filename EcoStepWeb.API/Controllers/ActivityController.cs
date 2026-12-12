@@ -34,6 +34,42 @@ public class ActivityController(IActivityService activityService, IUserService u
         return Ok(activities);
     }
 
+    [HttpGet("organized")]
+    public async Task<ActionResult<List<ActivityDto>>> GetOrganized([FromQuery] int page = 1)
+    {
+        var errorMessage = RequestValidator.ValidatePageNumber(page);
+
+        if (errorMessage != null)
+            return BadRequest(errorMessage);
+
+        var userName = User.FindFirstValue(JwtRegisteredClaimNames.Sub)!;
+
+        var activities = await activityService.GetOrganizedAsync(userName, page);
+
+        return Ok(activities);
+    }
+
+    [HttpGet("joined")]
+    public async Task<ActionResult<List<ActivityDto>>> GetJoined([FromQuery] int page = 1)
+    {
+        var errorMessage = RequestValidator.ValidatePageNumber(page);
+
+        if (errorMessage != null)
+            return BadRequest(errorMessage);
+
+        var userName = User.FindFirstValue(JwtRegisteredClaimNames.Sub)!;
+
+        var activities = await activityService.GetJoinedAsync(userName, page);
+
+        foreach (var activity in activities)
+        {
+            if (activity.OrganizerUserName != userName)
+                activity.ActivationCode = string.Empty;
+        }
+
+        return Ok(activities);
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ActivityDto>> GetById(int id)
     {
