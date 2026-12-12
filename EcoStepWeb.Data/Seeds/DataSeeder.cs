@@ -17,13 +17,13 @@ internal static class DataSeeder
 
         var admin = new User
         {
-            FirstName = "Šimun",
-            LastName = "Ćosić",
-            UserName = "SNstat",
+            FirstName = "Admin",
+            LastName = "Adminović",
+            UserName = "Admin",
             RegistrationDate = DateTime.UtcNow,
             IsAdmin = true
         };
-        admin.PasswordHash = passwordHasher.HashPassword(admin, "tuljan");
+        admin.PasswordHash = passwordHasher.HashPassword(admin, "admin123");
 
         var user1 = new User
         {
@@ -32,25 +32,25 @@ internal static class DataSeeder
             UserName = "Heat",
             RegistrationDate = DateTime.UtcNow
         };
-        user1.PasswordHash = passwordHasher.HashPassword(user1, "pass");
+        user1.PasswordHash = passwordHasher.HashPassword(user1, "Heat123");
 
         var user2 = new User
         {
-            FirstName = "User",
-            LastName = "User",
-            UserName = "User",
+            FirstName = "Rafael",
+            LastName = "Čiček",
+            UserName = "Rafa",
             RegistrationDate = DateTime.UtcNow
         };
-        user2.PasswordHash = passwordHasher.HashPassword(user2, ".");
+        user2.PasswordHash = passwordHasher.HashPassword(user2, "Rafa123");
 
         var user3 = new User
         {
             FirstName = "Pero",
             LastName = "Perić",
-            UserName = "pp",
+            UserName = "User",
             RegistrationDate = DateTime.UtcNow
         };
-        user3.PasswordHash = passwordHasher.HashPassword(user3, "pp12345");
+        user3.PasswordHash = passwordHasher.HashPassword(user3, "user123");
 
         context.Users.AddRange(admin, user1, user2, user3);
 
@@ -64,7 +64,8 @@ internal static class DataSeeder
             StartingDateTime = new DateTime(2026, 12, 9, 9, 0, 0),
             EndingDateTime = new DateTime(2026, 12, 10, 13, 0, 0),
             PointsForParticipation = 10,
-            OrganizerId = admin.Id
+            ActivationCode = "ActCode1",
+            OrganizerId = user1.Id
         };
 
         var activity2 = new Activity
@@ -75,7 +76,8 @@ internal static class DataSeeder
             StartingDateTime = new DateTime(2026, 12, 16, 10, 0, 0),
             EndingDateTime = new DateTime(2026, 12, 16, 13, 0, 0),
             PointsForParticipation = 20,
-            OrganizerId = user1.Id
+            ActivationCode = "ActCode2",
+            OrganizerId = user2.Id
         };
 
         var activity3 = new Activity
@@ -86,6 +88,7 @@ internal static class DataSeeder
             StartingDateTime = new DateTime(2026, 12, 21, 8, 30, 0),
             EndingDateTime = new DateTime(2026, 12, 21, 11, 30, 0),
             PointsForParticipation = 15,
+            ActivationCode = "ActCode3",
             OrganizerId = user3.Id
         };
 
