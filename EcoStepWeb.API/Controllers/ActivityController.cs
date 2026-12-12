@@ -1,5 +1,5 @@
 ﻿using EcoStepWeb.API.Services;
-using EcoStepWeb.Business.DTOs;
+using EcoStepWeb.Business.Dtos;
 using EcoStepWeb.Business.Validators;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,17 +16,31 @@ public class ActivityController(IActivityService activityService, IUserService u
     [HttpGet]
     public async Task<ActionResult<List<ActivityDto>>> GetAll()
     {
-        var activities = await activityService.GetAllAsync();
+        var userName = User.FindFirstValue(JwtRegisteredClaimNames.Sub)!;
+
+        var activities = await activityService.GetAllAsync(userName);
+
+        foreach (var activity in activities)
+        {
+            if (activity.OrganizerUserName != userName)
+                activity.ActivationCode = string.Empty;
+        }
+
         return Ok(activities);
     }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ActivityDto>> GetById(int id)
     {
-        var activity = await activityService.GetByIdAsync(id);
+        var userName = User.FindFirstValue(JwtRegisteredClaimNames.Sub)!;
+
+        var activity = await activityService.GetByIdAsync(id, userName);
 
         if (activity == null)
             return NotFound();
+
+        if (activity.OrganizerUserName != userName)
+            activity.ActivationCode = string.Empty;
 
         return Ok(activity);
     }
@@ -34,14 +48,14 @@ public class ActivityController(IActivityService activityService, IUserService u
     [HttpPost]
     public async Task<ActionResult<ActivityDto>> Create(ActivityDto request)
     {
-        var errorMessage = RequestValidator.Validate(request);
+        var errorMessage = RequestValidator.Validate(request) ?? RequestValidator.ValidateCode(request.ActivationCode);
 
         if (errorMessage != null)
             return BadRequest(errorMessage);
 
         var organizer = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
-        if (organizer is null)
+        if (organizer == null)
             return NotFound();
 
         request.OrganizerId = organizer.Id;
@@ -59,12 +73,49 @@ public class ActivityController(IActivityService activityService, IUserService u
         if (errorMessage != null)
             return BadRequest(errorMessage);
 
+        var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+        if (user == null)
+            return NotFound();
+
+        var targetActivity = await activityService.GetByIdAsync(id, user.UserName);
+
+        if (targetActivity == null)
+            return NotFound();
+
+        if (targetActivity.OrganizerId != user.Id && !user.IsAdmin)
+            return Forbid();
+
         var updatedActivity = await activityService.UpdateAsync(id, request);
 
-        if (updatedActivity is null)
+        if (updatedActivity == null)
             return NotFound();
 
         return Ok(updatedActivity);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+        if (user == null)
+            return NotFound();
+
+        var targetActivity = await activityService.GetByIdAsync(id, user.UserName);
+
+        if (targetActivity == null)
+            return NotFound();
+
+        if (targetActivity.OrganizerId != user.Id && !user.IsAdmin)
+            return Forbid();
+
+        var deleted = await activityService.DeleteAsync(id);
+
+        if (!deleted)
+            return NotFound();
+
+        return NoContent();
     }
 
     [HttpPost("{id:int}/join")]
@@ -72,7 +123,7 @@ public class ActivityController(IActivityService activityService, IUserService u
     {
         var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
-        if (user is null)
+        if (user == null)
             return NotFound();
 
         var joined = await activityService.JoinAsync(id, user.Id);
@@ -88,12 +139,36 @@ public class ActivityController(IActivityService activityService, IUserService u
     {
         var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
-        if (user is null)
+        if (user == null)
             return NotFound();
 
         var left = await activityService.LeaveAsync(id, user.Id);
 
         if (!left)
+            return NotFound();
+
+        return NoContent();
+    }
+
+    [HttpPost("{id:int}/activate")]
+    public async Task<IActionResult> ActivateCode(int id, ActivationCodeRequestDto request)
+    {
+        var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+
+        if (user == null)
+            return NotFound();
+
+        var targetActivity = await activityService.GetByIdAsync(id, user.UserName);
+
+        if (targetActivity == null)
+            return NotFound();
+
+        if (targetActivity.ActivationCode != request.ActivationCode)
+            return BadRequest("Activation code is not correct.");
+
+        var activated = await activityService.ActivateCodeAsync(id, user.Id);
+
+        if (!activated)
             return NotFound();
 
         return NoContent();

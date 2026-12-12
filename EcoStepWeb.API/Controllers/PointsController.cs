@@ -1,5 +1,5 @@
 ﻿using EcoStepWeb.API.Services;
-using EcoStepWeb.Business.DTOs;
+using EcoStepWeb.Business.Dtos;
 using EcoStepWeb.Business.Validators;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,7 +18,7 @@ public class PointsController(IPointsService pointsService, IUserService userSer
     {
         var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
-        if (user is null)
+        if (user == null)
             return NotFound();
 
         var summary = await pointsService.GetTotalAsync(user.Id);
@@ -36,7 +36,7 @@ public class PointsController(IPointsService pointsService, IUserService userSer
 
         var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
-        if (user is null)
+        if (user == null)
             return NotFound();
 
         var summary = await pointsService.SaveAsync(user.Id, request);

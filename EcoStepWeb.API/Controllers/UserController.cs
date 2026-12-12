@@ -1,5 +1,5 @@
 ﻿using EcoStepWeb.API.Services;
-using EcoStepWeb.Business.DTOs;
+using EcoStepWeb.Business.Dtos;
 using EcoStepWeb.Business.Validators;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -24,7 +24,7 @@ public class UserController(IUserService userService) : ControllerBase
 
         var createdUser = await userService.RegisterAsync(request);
 
-        if (createdUser is null)
+        if (createdUser == null)
             return Conflict();
 
         return Ok(createdUser);
@@ -35,9 +35,41 @@ public class UserController(IUserService userService) : ControllerBase
     {
         var user = await userService.GetByUserNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
 
-        if (user is null)
+        if (user == null)
             return NotFound();
 
         return Ok(user);
+    }
+
+    [HttpPut("current")]
+    public async Task<ActionResult<UserDto>> UpdateCurrentUser(UpdateUserRequestDto request)
+    {
+        var errorMessage = RequestValidator.Validate(request);
+
+        if (errorMessage != null)
+            return BadRequest(errorMessage);
+
+        var updatedUser = await userService.ChangeNameAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!, request);
+
+        if (updatedUser == null)
+            return NotFound();
+
+        return Ok(updatedUser);
+    }
+
+    [HttpPut("current/password")]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequestDto request)
+    {
+        var errorMessage = RequestValidator.Validate(request);
+
+        if (errorMessage != null)
+            return BadRequest(errorMessage);
+
+        var changed = await userService.ChangePasswordAsync(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!, request);
+
+        if (!changed)
+            return BadRequest("Old password is not correct.");
+
+        return NoContent();
     }
 }

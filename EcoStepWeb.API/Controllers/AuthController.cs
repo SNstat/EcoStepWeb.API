@@ -7,7 +7,7 @@ namespace EcoStepWeb.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(IConfiguration config, IJwtKeyService jwtKeyService, IUserService userService) : ControllerBase
+public class AuthController(IJwtKeyService jwtKeyService, IUserService userService) : ControllerBase
 {
     public record LoginRequest(string UserName, string Password);
 
