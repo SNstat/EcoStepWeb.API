@@ -1,6 +1,5 @@
 ﻿using EcoStepWeb.Business.Dtos;
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace EcoStepWeb.Business.Validators;
 
@@ -55,14 +54,6 @@ public static class RequestValidator
         return null;
     }
 
-    public static string? ValidateCode(string code)
-    {
-        if (code?.Length != 8)
-            return "Activation code must have 8 characters.";
-
-        return null;
-    }
-
     public static string? Validate(List<PointsEntryDto> dtos)
     {
         foreach (var dto in dtos)
@@ -91,6 +82,22 @@ public static class RequestValidator
                 return "Points can have only two sources: steps and activities.";
             }
         }
+
+        return null;
+    }
+
+    public static string? ValidateCode(string code)
+    {
+        if (code?.Length != 8)
+            return "Activation code must have 8 characters.";
+
+        return null;
+    }
+
+    public static string? ValidatePageNumber(int pagenumber)
+    {
+        if (pagenumber < 1)
+            return "Activation code must have 8 characters.";
 
         return null;
     }

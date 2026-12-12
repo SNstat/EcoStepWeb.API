@@ -2,6 +2,8 @@
 
 public static class Constants
 {
+    public const int ACTIVITYPAGESIZE = 10;
+
     public const int ACTIVATIONCODELENGHT = 8;
 
     public const int SMALLSTRINGLENGHT = 100;

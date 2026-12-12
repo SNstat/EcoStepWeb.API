@@ -9,7 +9,7 @@ namespace EcoStepWeb.API.Services;
 
 public interface IActivityService
 {
-    Task<List<ActivityDto>> GetAllAsync(string userName);
+    Task<List<ActivityDto>> GetAllAsync(string userName, int page);
     Task<ActivityDto?> GetByIdAsync(int id, string userName);
     Task<ActivityDto> CreateAsync(ActivityDto dto);
     Task<ActivityDto?> UpdateAsync(int id, ActivityDto dto);
@@ -21,9 +21,16 @@ public interface IActivityService
 
 public class ActivityService(AppDbContext context, ActivityMapper activityMapper) : IActivityService
 {
-    public async Task<List<ActivityDto>> GetAllAsync(string userName)
+    public async Task<List<ActivityDto>> GetAllAsync(string userName, int pageNumber)
     {
-        var activities = await activityMapper.MapActivitiesToDtos(context.Activities).ToListAsync();
+        var skipActivities = pageNumber - 1;
+
+        var activities = await activityMapper.MapActivitiesToDtos(context.Activities
+            .Where(a => a.EndingDateTime >= DateTime.Now)
+            .OrderBy(a => a.StartingDateTime)
+            .Skip(skipActivities * Constants.ACTIVITYPAGESIZE)
+            .Take(Constants.ACTIVITYPAGESIZE))
+            .ToListAsync();
 
         return await AppendAdditionalDtoInfoAsync(activities, userName);
     }

@@ -14,11 +14,16 @@ namespace EcoStepWeb.API.Controllers;
 public class ActivityController(IActivityService activityService, IUserService userService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<ActivityDto>>> GetAll()
+    public async Task<ActionResult<List<ActivityDto>>> GetAll([FromQuery] int page = 1)
     {
+        var errorMessage = RequestValidator.ValidatePageNumber(page);
+
+        if (errorMessage != null)
+            return BadRequest(errorMessage);
+
         var userName = User.FindFirstValue(JwtRegisteredClaimNames.Sub)!;
 
-        var activities = await activityService.GetAllAsync(userName);
+        var activities = await activityService.GetAllAsync(userName, page);
 
         foreach (var activity in activities)
         {
