@@ -61,8 +61,8 @@ internal static class DataSeeder
             Title = "Čišćenje šume",
             Description = "Organizirano čišćenje šumskog područja.",
             Location = "Varaždin",
-            StartingDateTime = new DateTime(2026, 12, 9, 9, 0, 0),
-            EndingDateTime = new DateTime(2026, 12, 10, 13, 0, 0),
+            StartingDateTime = new DateTime(2026, 12, 20, 9, 0, 0),
+            EndingDateTime = new DateTime(2026, 12, 21, 13, 0, 0),
             PointsForParticipation = 10,
             ActivationCode = "ActCode1",
             OrganizerId = user1.Id
@@ -73,8 +73,8 @@ internal static class DataSeeder
             Title = "Sadnja drveća",
             Description = "Sadnja novih stabala u gradskom parku.",
             Location = "Zagreb",
-            StartingDateTime = new DateTime(2026, 12, 16, 10, 0, 0),
-            EndingDateTime = new DateTime(2026, 12, 16, 13, 0, 0),
+            StartingDateTime = new DateTime(2026, 12, 21, 10, 0, 0),
+            EndingDateTime = new DateTime(2026, 12, 22, 13, 0, 0),
             PointsForParticipation = 20,
             ActivationCode = "ActCode2",
             OrganizerId = user2.Id
@@ -85,8 +85,8 @@ internal static class DataSeeder
             Title = "Uređenje parka",
             Description = "Uređenje zelenih površina i sadnja cvijeća.",
             Location = "Čakovec",
-            StartingDateTime = new DateTime(2026, 12, 21, 8, 30, 0),
-            EndingDateTime = new DateTime(2026, 12, 21, 11, 30, 0),
+            StartingDateTime = new DateTime(2026, 12, 24, 8, 30, 0),
+            EndingDateTime = new DateTime(2026, 12, 25, 11, 30, 0),
             PointsForParticipation = 15,
             ActivationCode = "ActCode3",
             OrganizerId = user3.Id

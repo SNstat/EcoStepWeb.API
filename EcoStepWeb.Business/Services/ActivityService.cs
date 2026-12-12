@@ -26,7 +26,10 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
         var skipActivities = pageNumber - 1;
 
         var activities = await activityMapper.MapActivitiesToDtos(context.Activities
-            .Where(a => a.EndingDateTime >= DateTime.Now)
+            .Where(a => a.EndingDateTime >= DateTime.Now
+                || a.Organizer.UserName == userName
+                || context.ActivityRegistrations
+                    .Any(r => r.ActivityId == a.Id && r.User.UserName == userName))
             .OrderBy(a => a.StartingDateTime)
             .Skip(skipActivities * Constants.ACTIVITYPAGESIZE)
             .Take(Constants.ACTIVITYPAGESIZE))
