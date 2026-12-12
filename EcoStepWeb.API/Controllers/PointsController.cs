@@ -27,7 +27,7 @@ public class PointsController(IPointsService pointsService, IUserService userSer
     }
 
     [HttpPost]
-    public async Task<ActionResult<PointsTotalDto>> Save(List<PointsEntryDto> request)
+    public async Task<IActionResult> Save(PointsEntryDto request)
     {
         var errorMessage = RequestValidator.Validate(request);
 
@@ -39,8 +39,11 @@ public class PointsController(IPointsService pointsService, IUserService userSer
         if (user == null)
             return NotFound();
 
-        var summary = await pointsService.SaveAsync(user.Id, request);
+        var saved = await pointsService.SaveAsync(user.Id, request);
 
-        return Ok(summary);
+        if (!saved)
+            return BadRequest("Points could not be saved.");
+
+        return NoContent();
     }
 }

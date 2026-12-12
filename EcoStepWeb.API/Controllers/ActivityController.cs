@@ -204,6 +204,9 @@ public class ActivityController(IActivityService activityService, IUserService u
         if (targetActivity == null)
             return NotFound();
 
+        if (targetActivity.HasAttended)
+            return Conflict("Activation code was aldready used.");
+
         if (targetActivity.ActivationCode != request.ActivationCode)
             return BadRequest("Activation code is not correct.");
 

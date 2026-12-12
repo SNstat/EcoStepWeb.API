@@ -54,34 +54,16 @@ public static class RequestValidator
         return null;
     }
 
-    public static string? Validate(List<PointsEntryDto> dtos)
+    public static string? Validate(PointsEntryDto request)
     {
-        foreach (var dto in dtos)
-        {
-            if (dto.Points < 0)
-            {
-                return "Points must be 0 or above.";
-            }
+        if (request.Source != "Steps" && request.Source != "Activity")
+            return "Source is not valid.";
 
-            if (dto.Source == "Steps")
-            {
-                if (!DateTime.TryParse(dto.UniqueKey, CultureInfo.InvariantCulture, out _))
-                {
-                    return $"'{dto.UniqueKey}' is not of correct date format.";
-                }
-            }
-            else if (dto.Source == "Activity")
-            {
-                if (!int.TryParse(dto.UniqueKey, out _))
-                {
-                    return $"'{dto.UniqueKey}' is not of a correct activity format.";
-                }
-            }
-            else
-            {
-                return "Points can have only two sources: steps and activities.";
-            }
-        }
+        if (string.IsNullOrWhiteSpace(request.UniqueKey))
+            return "Unique key is required.";
+
+        if (request.Points < 0)
+            return "Points cannot be negative.";
 
         return null;
     }

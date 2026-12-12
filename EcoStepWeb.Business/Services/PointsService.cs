@@ -9,32 +9,45 @@ namespace EcoStepWeb.API.Services;
 public interface IPointsService
 {
     Task<PointsTotalDto> GetTotalAsync(int userId);
-    Task<PointsTotalDto> SaveAsync(int userId, List<PointsEntryDto> dtos);
+    Task<bool> SaveAsync(int userId, PointsEntryDto dto);
 }
 
 public class PointsService(AppDbContext context) : IPointsService
 {
     public async Task<PointsTotalDto> GetTotalAsync(int userId)
     {
-        var targetUser = await context.Users
-            .FirstAsync(u => u.Id == userId);
+        var userTotal = await context.Users
+            .Where(u => u.Id == userId)
+            .Select(u => u.TotalEcoPoints)
+            .FirstAsync();
 
-        return new PointsTotalDto { Total = targetUser.TotalEcoPoints };
+        var higherPlacedPlayersCount = await context.Users
+            .CountAsync(u => !u.IsAdmin && u.TotalEcoPoints > userTotal);
+
+        return new PointsTotalDto
+        {
+            Total = userTotal,
+            Rank = higherPlacedPlayersCount + 1
+        };
     }
 
-    public async Task<PointsTotalDto> SaveAsync(int userId, List<PointsEntryDto> dtos)
+    public async Task<bool> SaveAsync(int userId, PointsEntryDto dto)
     {
-        foreach (var dto in dtos)
+        var saved = false;
+
+        if (dto.Source == "Steps")
         {
-            if (dto.Source == "Steps")
-            {
-                await SaveStepPointsAsync(userId, dto);
-            }
-            else if (dto.Source == "Activity")
-            {
-                await SaveActivityPointsAsync(userId, dto);
-            }       
+            saved = await SaveStepPointsAsync(userId, dto);
         }
+        else if (dto.Source == "Activity")
+        {
+            saved = await SaveActivityPointsAsync(userId, dto);
+        }
+
+        if (!saved)
+            return false;
+
+        await context.SaveChangesAsync();
 
         var stepPoints = await context.DailyStepLogs
             .Where(d => d.UserId == userId)
@@ -51,23 +64,21 @@ public class PointsService(AppDbContext context) : IPointsService
 
         await context.SaveChangesAsync();
 
-        var totalPoints = new PointsTotalDto {
-            Total = targetUser.TotalEcoPoints
-        };
-
-        return totalPoints;
+        return true;
     }
 
-    private async Task SaveStepPointsAsync(int userId, PointsEntryDto dto)
+    private async Task<bool> SaveStepPointsAsync(int userId, PointsEntryDto dto)
     {
-        var date = DateTime.Parse(dto.UniqueKey);
+        if (!DateTime.TryParse(dto.UniqueKey, out var date))
+            return false;
 
         var targetLog = await context.DailyStepLogs
             .FirstOrDefaultAsync(d => d.UserId == userId && d.Date == date);
 
         if (targetLog == null)
         {
-            targetLog = new DailyStepLog {
+            targetLog = new DailyStepLog
+            {
                 UserId = userId,
                 Date = date
             };
@@ -77,12 +88,13 @@ public class PointsService(AppDbContext context) : IPointsService
 
         targetLog.AwardedPoints = dto.Points;
 
-        await context.SaveChangesAsync();
+        return true;
     }
 
-    private async Task SaveActivityPointsAsync(int userId, PointsEntryDto dto)
+    private async Task<bool> SaveActivityPointsAsync(int userId, PointsEntryDto dto)
     {
-        var activityId = int.Parse(dto.UniqueKey);
+        if (!int.TryParse(dto.UniqueKey, out var activityId))
+            return false;
 
         var targetRegistration = await context.ActivityRegistrations
             .Include(r => r.Activity)
@@ -91,16 +103,16 @@ public class PointsService(AppDbContext context) : IPointsService
         if (targetRegistration == null ||
             targetRegistration.RegistrationStatus != RegistrationStatus.Registered)
         {
-            return;
+            return false;
         }
 
-        if (targetRegistration.Activity.EndingDateTime > DateTime.Now)
+        if (targetRegistration.Activity.StartingDateTime > DateTime.Now)
         {
-            return;
+            return false;
         }
 
         targetRegistration.RegistrationStatus = RegistrationStatus.Attended;
 
-        await context.SaveChangesAsync();
+        return true;
     }
 }

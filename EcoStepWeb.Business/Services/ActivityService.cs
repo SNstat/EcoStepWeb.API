@@ -26,10 +26,7 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
     public async Task<List<ActivityDto>> GetAllAsync(string userName, int pageNumber)
     {
         var query = context.Activities
-            .Where(a => a.EndingDateTime >= DateTime.Now
-                || a.Organizer.UserName == userName
-                || context.ActivityRegistrations
-                    .Any(r => r.ActivityId == a.Id && r.User.UserName == userName))
+            .Where(a => a.EndingDateTime >= DateTime.Now)
             .OrderBy(a => a.StartingDateTime);
 
         return await GetPageAsync(query, userName, pageNumber);
