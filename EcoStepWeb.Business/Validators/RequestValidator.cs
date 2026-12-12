@@ -1,5 +1,6 @@
-﻿using EcoStepWeb.Business.DTOs;
+﻿using EcoStepWeb.Business.Dtos;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace EcoStepWeb.Business.Validators;
 
@@ -17,6 +18,29 @@ public static class RequestValidator
         return null;
     }
 
+    public static string? Validate(UpdateUserRequestDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.FirstName) ||
+            string.IsNullOrWhiteSpace(dto.LastName))
+        {
+            return "All inputs must have data.";
+        }
+
+        return null;
+    }
+
+    public static string? Validate(ChangePasswordRequestDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.OldPassword) ||
+            string.IsNullOrWhiteSpace(dto.NewPassword))
+            return "All inputs must have data.";
+
+        if (dto.NewPassword.Length < 7)
+            return "New password must have at least 7 characters.";
+
+        return null;
+    }
+
     public static string? Validate(ActivityDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Title))
@@ -27,6 +51,14 @@ public static class RequestValidator
 
         if (dto.PointsForParticipation < 0)
             return "Points must be 0 or above.";
+
+        return null;
+    }
+
+    public static string? ValidateCode(string code)
+    {
+        if (code?.Length != 8)
+            return "Activation code must have 8 characters.";
 
         return null;
     }

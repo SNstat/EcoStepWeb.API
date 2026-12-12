@@ -1,4 +1,4 @@
-﻿using EcoStepWeb.Business.DTOs;
+﻿using EcoStepWeb.Business.Dtos;
 using EcoStepWeb.Data.Entities;
 using Riok.Mapperly.Abstractions;
 
@@ -24,6 +24,7 @@ public partial class ActivityMapper
 
     [MapperIgnoreTarget(nameof(ActivityDto.Id))]
     [MapperIgnoreTarget(nameof(Activity.OrganizerId))]
+    [MapperIgnoreTarget(nameof(Activity.ActivationCode))]
     [MapperIgnoreSource(nameof(ActivityDto.StatusText))]
     [MapperIgnoreSource(nameof(ActivityDto.OrganizerUserName))]
     public partial void MapUpdateActivityWithDto(ActivityDto activityDto, [MappingTarget] Activity activity);

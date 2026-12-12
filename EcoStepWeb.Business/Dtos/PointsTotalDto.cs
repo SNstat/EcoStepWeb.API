@@ -1,4 +1,4 @@
-﻿namespace EcoStepWeb.Business.DTOs;
+﻿namespace EcoStepWeb.Business.Dtos;
 
 public class PointsTotalDto
 {

@@ -1,4 +1,4 @@
-﻿using EcoStepWeb.Business.DTOs;
+﻿using EcoStepWeb.Business.Dtos;
 using EcoStepWeb.Data.Entities;
 using Riok.Mapperly.Abstractions;
 

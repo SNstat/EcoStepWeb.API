@@ -1,6 +1,6 @@
 ﻿using EcoStepWeb.Data.Enumerations;
 
-namespace EcoStepWeb.Business.DTOs;
+namespace EcoStepWeb.Business.Dtos;
 
 public class UserDto
 {
@@ -13,5 +13,5 @@ public class UserDto
     
     public int TotalEcoPoints { get; set; }
 
-    public UserRole UserRole { get; set; }
+    public bool IsAdmin { get; set; } = false;
 }
