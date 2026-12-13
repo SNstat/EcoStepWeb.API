@@ -26,7 +26,7 @@ public class PointsController(IPointsService pointsService, IUserService userSer
         return Ok(summary);
     }
 
-    [HttpPost]
+    [HttpPut]
     public async Task<IActionResult> Save(PointsEntryDto request)
     {
         var errorMessage = RequestValidator.Validate(request);
