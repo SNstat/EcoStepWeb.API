@@ -45,7 +45,9 @@ public class ActivityService(AppDbContext context, ActivityMapper activityMapper
     {
         var query = context.Activities
             .Where(a => context.ActivityRegistrations
-                .Any(r => r.ActivityId == a.Id && r.User.UserName == userName))
+                .Any(r => r.ActivityId == a.Id &&
+                    r.User.UserName == userName &&
+                    r.RegistrationStatus != RegistrationStatus.Cancelled))
             .OrderByDescending(a => a.StartingDateTime);
 
         return await GetPageAsync(query, userName, pageNumber);
